@@ -1,0 +1,12 @@
+{
+  "program_start_date": "2026-12-26",
+  "water_goal": 10,
+  "steps_goal": 7500,
+  "daily_logs": {
+    "2026-12-26": {
+      "minutes": 0,
+      "water": 0,
+      "steps": 0
+    }
+  }
+}

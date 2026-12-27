@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeFit Ejecutivo V2 | Sin excusas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tempo-circle {
+      transition: transform 1s ease-in-out, background-color 0.4s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-md w-full mx-auto p-4 pb-24">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6 pt-2">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-emerald-400">HomeFit V2</h1>
+        <p class="text-xs text-slate-400">Cero decisiones. Solo dale Play.</p>
+      </div>
+      <span id="streak-badge" class="bg-slate-800 text-amber-400 text-xs font-semibold px-3 py-1 rounded-full">
+        🔥 Racha: 0 sem
+      </span>
+    </header>
+
+    <!-- PANTALLA 1: ONBOARDING EXPRESS -->
+    <section id="screen-onboarding" class="space-y-6">
+      <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+        <h2 class="text-lg font-semibold mb-1">¿Cuánto tiempo tienes hoy?</h2>
+        <p class="text-xs text-slate-400 mb-4">Sin presión. Hasta 15 min cuentan.</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectDuration(15, this)" class="dur-btn bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 py-3 rounded-xl font-bold text-sm">15 min<br><span class="text-[10px] font-normal text-slate-400">Express</span></button>
+          <button onclick="selectDuration(30, this)" class="dur-btn bg-emerald-600 border border-emerald-400 py-3 rounded-xl font-bold text-sm">30 min<br><span class="text-[10px] font-normal text-emerald-100">Ideal</span></button>
+          <button onclick="selectDuration(45, this)" class="dur-btn bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 py-3 rounded-xl font-bold text-sm">45 min<br><span class="text-[10px] font-normal text-slate-400">Completo</span></button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+        <h2 class="text-lg font-semibold mb-1">¿Qué tienes a la mano en casa?</h2>
+        <p class="text-xs text-slate-400 mb-4">Marca lo que tengas. No necesitas gimnasio.</p>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <label class="flex items-center gap-2 bg-slate-800 p-3 rounded-xl cursor-pointer border border-slate-700">
+            <input type="checkbox" value="CHAIR" checked class="eq-check accent-emerald-500 w-4 h-4">
+            <span>🪑 Silla / Sofá</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-800 p-3 rounded-xl cursor-pointer border border-slate-700">
+            <input type="checkbox" value="DUMBBELL_LIGHT" checked class="eq-check accent-emerald-500 w-4 h-4">
+            <span>🧴 Botellas / 3kg</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-800 p-3 rounded-xl cursor-pointer border border-slate-700">
+            <input type="checkbox" value="RESISTANCE_BAND" class="eq-check accent-emerald-500 w-4 h-4">
+            <span>➰ Ligas elásticas</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-800 p-3 rounded-xl cursor-pointer border border-slate-700">
+            <input type="checkbox" value="JUMP_ROPE" class="eq-check accent-emerald-500 w-4 h-4">
+            <span>🪢 Soga saltar</span>
+          </label>
+        </div>
+      </div>
+
+      <button onclick="generateAndShowDashboard(false)" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-4 rounded-2xl text-base shadow-lg transition">
+        GENERAR MI RUTINA DE HOY →
+      </button>
+    </section>
+
+    <!-- PANTALLA 2: DASHBOARD ("HOY") -->
+    <section id="screen-dashboard" class="hidden space-y-5">
+      <!-- Hero Card -->
+      <div class="bg-gradient-to-br from-emerald-900/80 to-slate-900 p-6 rounded-3xl border border-emerald-500/30 shadow-xl">
+        <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Tu plan de hoy</span>
+        <h2 id="dash-title" class="text-2xl font-bold mt-1 mb-2">Cargando rutina...</h2>
+        <p id="dash-meta" class="text-xs text-slate-300 mb-5">Tempo controlado • En casa</p>
+
+        <button onclick="startWorkoutPlayer()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-4 rounded-2xl text-lg flex justify-center items-center gap-2 shadow-lg">
+          ▶ INICIAR AHORA
+        </button>
+
+        <button onclick="generateAndShowDashboard(true)" class="w-full mt-3 bg-slate-800/80 hover:bg-slate-800 text-amber-300 text-xs font-semibold py-2.5 rounded-xl border border-amber-500/20">
+          😴 ¿Día pesado en la oficina? Bajar a 10 min (Modo Pereza)
+        </button>
+      </div>
+
+      <!-- Hábitos rápidos EDITABLES (Agua y Pasos) -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Tarjeta Agua -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-slate-400">Agua hoy</span>
+            <button onclick="editWaterExact()" class="text-[10px] text-sky-400 hover:underline">✏️ Editar</button>
+          </div>
+          <p class="text-xl font-bold mt-2">
+            <span id="water-count">0</span> / <span id="water-goal">10</span>
+            <span class="text-xs font-normal text-slate-400">vasos</span>
+          </p>
+          <div class="grid grid-cols-2 gap-1.5 mt-3">
+            <button onclick="removeWater()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold py-2 rounded-lg">
+              -1
+            </button>
+            <button onclick="addWater()" class="bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold py-2 rounded-lg">
+              +1
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta Pasos -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-slate-400">Pasos</span>
+            <button onclick="editStepsExact()" class="text-[10px] text-emerald-400 hover:underline">✏️ Editar</button>
+          </div>
+          <p class="text-xl font-bold mt-2"><span id="steps-count">0</span></p>
+          <div class="grid grid-cols-2 gap-1.5 mt-3">
+            <button onclick="adjustSteps(-500)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold py-2 rounded-lg">
+              -500
+            </button>
+            <button onclick="adjustSteps(500)" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[11px] font-bold py-2 rounded-lg">
+              +500
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de ejercicios con botón de Guía -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-semibold text-slate-300">Ejercicios incluidos</h3>
+          <span class="text-[10px] text-slate-500">Toca 📖 para ver guía</span>
+        </div>
+        <ul id="dash-exercise-list" class="space-y-2 text-xs text-slate-300"></ul>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: REPRODUCTOR DIDÁCTICO CON INICIO, FIN Y NAVEGACIÓN SEGURA -->
+    <section id="screen-player" class="hidden space-y-4">
+      <div class="flex justify-between items-center">
+        <span id="player-step" class="text-xs font-bold text-emerald-400 uppercase">Ejercicio 1 de 5</span>
+        <button onclick="showScreen('screen-dashboard')" class="text-xs text-slate-400 hover:text-white">Salir ✕</button>
+      </div>
+
+      <!-- Barra de Sesión: Cronómetro en vivo + Botones Inicio / Fin -->
+      <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 space-y-3">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Tiempo de sesión</p>
+            <p id="session-timer" class="text-2xl font-mono font-bold text-emerald-400">00:00</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-slate-400">Meta de hoy</p>
+            <p id="session-target" class="text-sm font-bold text-slate-200">30 min</p>
+            <p id="session-status" class="text-[10px] text-amber-400">En espera</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-start-session" onclick="startSessionTimer()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">
+            ▶ INICIAR SESIÓN
+          </button>
+          <button id="btn-finish-session" onclick="finishSessionManual()" class="bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-500/30 font-bold py-2.5 rounded-xl text-xs">
+            ⏹ FIN (Validar tiempo)
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-500 text-center">
+          ⏱️ Para registrar tu avance presiona <b>FIN (Validar tiempo)</b>. Si lo olvidas, se cerrará 5 min después de terminar el tiempo de tu rutina.
+        </p>
+      </div>
+
+      <div class="bg-slate-900 p-5 rounded-3xl border border-slate-800 text-center space-y-4">
+        <div class="flex justify-center items-center gap-2">
+          <span id="ex-badge" class="inline-block bg-slate-800 text-slate-300 text-[11px] px-3 py-1 rounded-full">🪑 Silla</span>
+          <button onclick="openGuideModal(currentIndex)" class="bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-[11px] font-bold px-3 py-1 rounded-full">
+            📖 Cómo hacerlo
+          </button>
+        </div>
+
+        <h2 id="ex-name" class="text-2xl font-bold">Nombre del ejercicio</h2>
+        <p class="text-sm text-emerald-400 font-semibold">Meta: <span id="ex-reps">12-15</span> reps</p>
+
+        <!-- Aviso solo en el último ejercicio -->
+        <div id="last-ex-banner" class="hidden bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold px-3 py-2 rounded-xl">
+          🏁 Último ejercicio de la rutina. Cuando termines, presiona <b>FIN (Validar tiempo)</b> arriba para guardar.
+        </div>
+
+        <!-- Círculo de Tempo Visual -->
+        <div class="py-4 flex flex-col items-center justify-center">
+          <div id="tempo-circle" class="tempo-circle w-36 h-36 rounded-full bg-emerald-500/20 border-4 border-emerald-400 flex flex-col items-center justify-center shadow-lg">
+            <span id="tempo-phase" class="text-lg font-black tracking-wide text-white">LISTO</span>
+            <span id="tempo-sec" class="text-2xl font-bold text-emerald-300">--</span>
+          </div>
+          <button onclick="toggleTempoGuide()" id="btn-tempo" class="mt-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-5 py-2.5 rounded-full">
+            ▶ Activar Guía de Tempo
+          </button>
+        </div>
+
+        <!-- Tip rápido -->
+        <div class="text-left bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 space-y-2 text-xs">
+          <p class="text-emerald-300">✅ <span id="ex-tip-ok">Espalda recta...</span></p>
+          <p class="text-rose-300">❌ <span id="ex-tip-err">No encorves...</span></p>
+        </div>
+      </div>
+
+      <!-- Controles de navegación: Anterior / Sustituir / Siguiente -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btn-prev-ex" onclick="prevExercise()" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 font-semibold py-3.5 rounded-2xl text-xs">
+          ← Anterior
+        </button>
+        <button onclick="substituteCurrentExercise()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-3.5 rounded-2xl text-xs">
+          🔄 Sustituir
+        </button>
+        <button id="btn-next-ex" onclick="nextExercise()" class="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold py-3.5 rounded-2xl text-xs">
+          Siguiente →
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: HISTORIAL Y EVOLUCIÓN (SEMANA / MES / AÑO + REINICIAR) -->
+    <section id="screen-history" class="hidden space-y-5">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <h2 class="text-xl font-bold">Tu Evolución</h2>
+          <p id="hist-meta-date" class="text-[11px] text-slate-400">Revisa tu constancia y progreso acumulado.</p>
+        </div>
+        <button onclick="resetIndicators()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">
+          🔄 Reiniciar año
+        </button>
+      </div>
+
+      <!-- Selector de periodo -->
+      <div class="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800 text-xs font-bold">
+        <button onclick="loadHistory('week', this)" class="period-btn bg-emerald-600 text-white py-2 rounded-lg">Semana</button>
+        <button onclick="loadHistory('month', this)" class="period-btn text-slate-400 hover:text-white py-2 rounded-lg">Mes</button>
+        <button onclick="loadHistory('year', this)" class="period-btn text-slate-400 hover:text-white py-2 rounded-lg">Año</button>
+      </div>
+
+      <!-- Tarjetas Resumen -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800">
+          <p class="text-[10px] text-slate-400">Entreno total</p>
+          <p id="hist-total-min" class="text-lg font-bold text-emerald-400 mt-1">0 min</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800">
+          <p class="text-[10px] text-slate-400">Prom. Agua</p>
+          <p id="hist-avg-water" class="text-lg font-bold text-sky-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800">
+          <p class="text-[10px] text-slate-400">Prom. Pasos</p>
+          <p id="hist-avg-steps" class="text-lg font-bold text-amber-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Gráfica de Barras: Minutos entrenados -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+        <h3 class="text-xs font-semibold text-slate-300 mb-4">Minutos entrenados</h3>
+        <div id="hist-chart" class="flex items-end justify-between gap-1.5 h-36 pt-4 border-b border-slate-800"></div>
+      </div>
+
+      <!-- Tabla detallada -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+        <h3 class="text-xs font-semibold text-slate-300 mb-3">Detalle del periodo</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-slate-500 border-b border-slate-800">
+              <tr>
+                <th class="pb-2">Periodo</th>
+                <th class="pb-2">Entreno</th>
+                <th class="pb-2">Agua</th>
+                <th class="pb-2 text-right">Pasos</th>
+              </tr>
+            </thead>
+            <tbody id="hist-table-body" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: GUÍA PASO A PASO CON ANIMACIÓN SVG -->
+  <div id="guide-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full max-h-[85vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <span id="modal-badge" class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Músculo</span>
+          <h3 id="modal-title" class="text-xl font-bold text-white mt-0.5">Nombre del ejercicio</h3>
+        </div>
+        <button onclick="closeGuideModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <!-- Demostración Gráfica Dinámica -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center">
+        <div id="modal-visual-box" class="w-full h-44 flex items-center justify-center"></div>
+        <span class="text-[10px] text-emerald-400 font-semibold mt-1">▶ Demostración animada en bucle</span>
+      </div>
+
+      <div class="bg-slate-800/70 p-3 rounded-xl text-xs">
+        <p class="font-bold text-slate-200 mb-1">1. Posición inicial:</p>
+        <p id="modal-setup" class="text-slate-300"></p>
+      </div>
+
+      <div class="bg-slate-800/70 p-3 rounded-xl text-xs">
+        <p class="font-bold text-slate-200 mb-2">2. Paso a paso:</p>
+        <ol id="modal-steps" class="list-decimal list-inside space-y-1.5 text-slate-300"></ol>
+      </div>
+
+      <div class="bg-sky-950/50 border border-sky-500/20 p-3 rounded-xl text-xs">
+        <p class="font-bold text-sky-300 mb-0.5">🫁 Respiración:</p>
+        <p id="modal-breathing" class="text-slate-300"></p>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <p class="text-emerald-300 bg-emerald-950/40 p-2.5 rounded-lg">✅ <span id="modal-ok"></span></p>
+        <p class="text-rose-300 bg-rose-950/40 p-2.5 rounded-lg">❌ <span id="modal-err"></span></p>
+      </div>
+
+      <button onclick="closeGuideModal()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm">
+        Entendido, cerrar guía
+      </button>
+    </div>
+  </div>
+
+  <!-- Navegación Inferior (4 pestañas) -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800 backdrop-blur">
+    <div class="max-w-md mx-auto flex justify-around py-3 text-[11px] font-medium text-slate-400">
+      <button onclick="showScreen('screen-onboarding')" class="hover:text-emerald-400">⚙️ Ajustar</button>
+      <button onclick="showScreen('screen-dashboard')" class="text-emerald-400 font-bold">🏠 Hoy</button>
+      <button onclick="startWorkoutPlayer()" class="hover:text-emerald-400">▶ Entrenar</button>
+      <button onclick="openHistoryScreen()" class="hover:text-emerald-400">📊 Progreso</button>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
