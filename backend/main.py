@@ -254,7 +254,7 @@ def build_progress_response(store):
 
 
 # --- ENDPOINTS ---
-@app.get("/")
+@app.get("/api/health")
 def health_check():
     store = load_store()
     return {
