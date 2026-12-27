@@ -465,6 +465,7 @@ def reset_progress(scope: str = "year"):
 
     save_store(store)
     return build_progress_response(store)
+    
 from fastapi.staticfiles import StaticFiles
 
 FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
